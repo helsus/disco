@@ -1,0 +1,47 @@
+# Example config and reference. `just dev` serves it on 127.0.0.1:8080.
+# Relative paths resolve against this file's directory; key URI paths must be absolute.
+
+# listen = "0.0.0.0:8080"  # default, IPv4 only; "[::]:8080" for both
+# log = "json"             # default "text"
+# threads = 1              # runtime worker threads
+
+# Sign Apple profiles. Paths only, never inline PEM.
+# [sign]
+# cert = "/run/secrets/disco-cert"              # leaf first, then intermediates
+# key = "/run/secrets/disco-key"                # PEM file, or a hardware key:
+# key = "pkcs11:token=disco;object=sign?module-path=/usr/lib/pkcs11/vendor.so&pin-source=/run/secrets/disco-pin"
+# key = "tpm:0x81000001?auth-source=/run/secrets/disco-tpm-auth"
+# password_file = "/run/secrets/disco-key-pass"  # encrypted key only
+# Per disco process; the proxy must limit profile downloads per client well below them (deploy/).
+# max_per_hour = 600                            # then 503; 0 = no limit; default 600 for PKCS#11, else 0
+# max_per_day = 2000                            # then 503; 0 = no limit; default 2000 for PKCS#11, else 0
+
+# Setup page branding. Read at startup, up to 1 MiB each.
+# [ui]
+# css = "/etc/disco/brand.css"       # linked after the built-in stylesheet
+# logo = "/etc/disco/logo.svg"       # .svg, .png or .webp
+# favicon = "/etc/disco/favicon.ico" # .svg, .png or .ico
+
+[providers.example]
+name = "Example Mail"
+short_name = "Example"
+help_url = "https://example.com/help/mail"
+# %EMAILADDRESS% (default), %EMAILLOCALPART% or %EMAILDOMAIN%.
+username = "%EMAILADDRESS%"
+# Exact names, "*.suffix" for every name below it, or "*" for anything else.
+domains = ["example.com", "*.example.com"]
+# Preference order. TCP types: host, port (default by socket), socket ("tls" or "starttls").
+servers = [
+  { type = "imap", host = "imap.example.com" },
+  { type = "smtp", host = "smtp.example.com" },
+  { type = "smtp", host = "smtp.example.com", socket = "starttls" },
+  # pop3: days_on_server = N keeps mail on the server N days; leave_on_server = false deletes it.
+  # { type = "pop3", host = "pop.example.com", days_on_server = 14 },
+  { type = "caldav", url = "https://dav.example.com/calendars/" },
+  { type = "carddav", url = "https://dav.example.com/addressbooks/" },
+]
+
+# OAuth for public clients, PACC only.
+# [providers.example.oauth]
+# issuer = "https://auth.example.com"
+# username_endpoint = "https://auth.example.com/username"

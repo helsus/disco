@@ -1,0 +1,1 @@
+{"protocols":{"imap":{"host":"mail.example.com"},"submit":{"host":"mail.example.com"}},"authentication":{"password":true},"info":{"provider":{"name":"Example Mail"}}}

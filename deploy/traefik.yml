@@ -1,0 +1,68 @@
+http:
+  routers:
+    disco-hosts:
+      rule: Host(`autoconfig.example.com`) || Host(`autodiscover.example.com`) || Host(`ua-auto-config.example.com`)
+      entryPoints: [websecure]
+      middlewares: [disco-limit]
+      service: disco
+      tls:
+        certResolver: le
+    disco-hosts-http:
+      rule: Host(`autoconfig.example.com`) || Host(`autodiscover.example.com`) || Host(`ua-auto-config.example.com`)
+      entryPoints: [web]
+      middlewares: [disco-https]
+      service: disco
+    disco-profile:
+      rule: >-
+        (Host(`autoconfig.example.com`) || Host(`autodiscover.example.com`) || Host(`ua-auto-config.example.com`)) &&
+        Path(`/profile.mobileconfig`)
+      entryPoints: [websecure]
+      middlewares: [disco-profile-limit]
+      service: disco
+      tls:
+        certResolver: le
+    disco-paths:
+      rule: >-
+        Host(`example.com`) && (
+        PathPrefix(`/.well-known/autoconfig/`) || Path(`/.well-known/client-autoconfig.xml`) ||
+        Path(`/.well-known/caldav`) || Path(`/.well-known/carddav`) ||
+        PathRegexp(`(?i)^/autodiscover/`))
+      entryPoints: [websecure]
+      middlewares: [disco-limit]
+      service: disco
+      tls:
+        certResolver: le
+  middlewares:
+    # PACC asks for 100/min. IPv6 clients keyed by /64.
+    disco-limit:
+      rateLimit:
+        average: 120
+        period: 1m
+        burst: 30
+        sourceCriterion:
+          ipStrategy:
+            ipv6Subnet: 64
+    # Bounds profile retries.
+    disco-profile-limit:
+      rateLimit:
+        average: 10
+        period: 1h
+        burst: 3
+        sourceCriterion:
+          ipStrategy:
+            ipv6Subnet: 64
+    disco-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+  serversTransports:
+    # Under disco's 10 s idle close.
+    disco:
+      forwardingTimeouts:
+        idleConnTimeout: 5s
+  services:
+    disco:
+      loadBalancer:
+        serversTransport: disco
+        servers:
+          - url: http://127.0.0.1:8080

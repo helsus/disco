@@ -1,0 +1,138 @@
+msgid ""
+msgstr ""
+"Language: de_DE\n"
+"Language-Team: German\n"
+"Last-Translator: disco\n"
+"PO-Revision-Date: 2026-12-18 00:00+0000\n"
+"Project-Id-Version: disco\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "language"
+msgid "English"
+msgstr "Deutsch"
+
+msgctxt "title"
+msgid "Set up your email"
+msgstr "E-Mail einrichten"
+
+msgctxt "intro"
+msgid "Enter your email address to see how to set it up on your device."
+msgstr "Geben Sie Ihre E-Mail-Adresse ein, um zu erfahren, wie Sie sie auf Ihrem Gerät einrichten."
+
+msgctxt "label"
+msgid "Your email address"
+msgstr "Ihre E-Mail-Adresse"
+
+msgctxt "submit"
+msgid "Show setup"
+msgstr "Anleitung anzeigen"
+
+msgctxt "invalid"
+msgid "Enter an address like name@example.com."
+msgstr "Geben Sie eine Adresse im Format name@example.com ein."
+
+msgctxt "unknown"
+msgid "This server has no settings for this domain:"
+msgstr "Für diese Domain hat dieser Server keine Einstellungen:"
+
+msgctxt "result"
+msgid "Settings for {}"
+msgstr "Einstellungen für {}"
+
+msgctxt "apple"
+msgid "Apple Mail (iPhone, iPad, Mac)"
+msgstr "Apple Mail (iPhone, iPad, Mac)"
+
+msgctxt "install"
+msgid "Install profile"
+msgstr "Profil installieren"
+
+msgctxt "unavailable"
+msgid "The profile cannot be downloaded right now. Try again later."
+msgstr "Das Profil kann gerade nicht geladen werden. Versuchen Sie es später erneut."
+
+msgctxt "step1"
+msgid "Choose Install profile and allow the download."
+msgstr "Wählen Sie „Profil installieren“ und erlauben Sie den Download."
+
+msgctxt "step2"
+msgid "Open Settings (on a Mac: System Settings), then install the downloaded profile."
+msgstr "Öffnen Sie die Einstellungen (auf dem Mac: Systemeinstellungen) und installieren Sie das geladene Profil."
+
+msgctxt "step3"
+msgid "Enter your password when asked. It is not part of the profile."
+msgstr "Geben Sie Ihr Passwort ein, wenn Sie danach gefragt werden. Es ist nicht im Profil enthalten."
+
+msgctxt "safari"
+msgid "On iPhone and iPad, open this page in Safari: other browsers cannot install profiles."
+msgstr "Öffnen Sie diese Seite auf dem iPhone oder iPad in Safari. Andere Browser können keine Profile installieren."
+
+msgctxt "qr_title"
+msgid "QR code that opens this page"
+msgstr "QR-Code zum Öffnen dieser Seite"
+
+msgctxt "qr_caption"
+msgid "Scan to open this page on your phone."
+msgstr "Scannen Sie den Code, um diese Seite auf dem Smartphone zu öffnen."
+
+msgctxt "others"
+msgid "Thunderbird and other apps"
+msgstr "Thunderbird und andere Apps"
+
+msgctxt "others_text"
+msgid "Enter your address in the app; it finds the rest."
+msgstr "Geben Sie in der App Ihre Adresse ein; alles Weitere findet sie selbst."
+
+msgctxt "manual"
+msgid "Manual settings"
+msgstr "Manuelle Einstellungen"
+
+msgctxt "server"
+msgid "Server"
+msgstr "Server"
+
+msgctxt "port"
+msgid "Port"
+msgstr "Port"
+
+msgctxt "security"
+msgid "Security"
+msgstr "Sicherheit"
+
+msgctxt "username"
+msgid "Username"
+msgstr "Benutzername"
+
+msgctxt "outlook1"
+msgid "New Outlook and Outlook mobile set up accounts through Microsoft's servers, so your password passes through Microsoft."
+msgstr "Das neue Outlook und Outlook Mobile richten Konten über Microsoft-Server ein. Ihr Passwort wird dabei an Microsoft übermittelt."
+
+msgctxt "outlook2"
+msgid "If Outlook does not find your settings, choose IMAP and enter the values above."
+msgstr "Findet Outlook Ihre Einstellungen nicht, wählen Sie IMAP und geben Sie die obigen Werte ein."
+
+msgctxt "copy"
+msgid "Copy"
+msgstr "Kopieren"
+
+msgctxt "copy_label"
+msgid "Copy {}"
+msgstr "{} kopieren"
+
+msgctxt "server_kind"
+msgid "{} server"
+msgstr "{}-Server"
+
+msgctxt "copied"
+msgid "Copied"
+msgstr "Kopiert"
+
+msgctxt "copy_failed"
+msgid "Copy failed"
+msgstr "Kopieren fehlgeschlagen"
+
+msgctxt "help"
+msgid "Help"
+msgstr "Hilfe"

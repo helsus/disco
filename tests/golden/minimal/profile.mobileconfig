@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+	<dict>
+		<key>PayloadContent</key>
+		<array>
+			<dict>
+				<key>EmailAccountDescription</key>
+				<string>Example Mail</string>
+				<key>EmailAddress</key>
+				<string>user@example.com</string>
+				<key>EmailAccountType</key>
+				<string>EmailTypeIMAP</string>
+				<key>IncomingMailServerAuthentication</key>
+				<string>EmailAuthPassword</string>
+				<key>IncomingMailServerHostName</key>
+				<string>mail.example.com</string>
+				<key>IncomingMailServerPortNumber</key>
+				<integer>993</integer>
+				<key>IncomingMailServerUseSSL</key>
+				<true/>
+				<key>IncomingMailServerUsername</key>
+				<string>user@example.com</string>
+				<key>OutgoingMailServerAuthentication</key>
+				<string>EmailAuthPassword</string>
+				<key>OutgoingMailServerHostName</key>
+				<string>mail.example.com</string>
+				<key>OutgoingMailServerPortNumber</key>
+				<integer>465</integer>
+				<key>OutgoingMailServerUseSSL</key>
+				<true/>
+				<key>OutgoingMailServerUsername</key>
+				<string>user@example.com</string>
+				<key>OutgoingPasswordSameAsIncomingPassword</key>
+				<true/>
+				<key>PayloadDisplayName</key>
+				<string>Example Mail</string>
+				<key>PayloadIdentifier</key>
+				<string>com.example.disco.b4c9a289323b21a0.mail</string>
+				<key>PayloadType</key>
+				<string>com.apple.mail.managed</string>
+				<key>PayloadUUID</key>
+				<string>BE8132D8-F0F1-8923-9DB3-38149A24E76C</string>
+				<key>PayloadVersion</key>
+				<integer>1</integer>
+			</dict>
+		</array>
+		<key>PayloadDisplayName</key>
+		<string>Example Mail</string>
+		<key>PayloadIdentifier</key>
+		<string>com.example.disco.b4c9a289323b21a0</string>
+		<key>PayloadOrganization</key>
+		<string>Example Mail</string>
+		<key>PayloadRemovalDisallowed</key>
+		<false/>
+		<key>PayloadType</key>
+		<string>Configuration</string>
+		<key>PayloadUUID</key>
+		<string>8AA471A6-257A-82B4-871D-4FB24EDCFCF1</string>
+		<key>PayloadVersion</key>
+		<integer>1</integer>
+	</dict>
+</plist>

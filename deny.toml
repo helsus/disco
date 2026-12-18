@@ -1,0 +1,42 @@
+[graph]
+targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+confidence-threshold = 0.93
+unused-allowed-license = "allow"
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "ISC",
+    "MIT",
+    # AWS-LC (aws-lc-fips-sys): parts inherited from OpenSSL/SSLeay.
+    "OpenSSL",
+    "Unicode-3.0",
+    "Zlib",
+]
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+
+deny = [
+    { crate = "aws-lc-sys" },
+    { crate = "curl" },
+    # Before 0.10: variable-time private-key operations (RUSTSEC-2023-0071).
+    { crate = "rsa:<0.10" },
+    { crate = "openssl" },
+    { crate = "reqwest" },
+    { crate = "ring" },
+    { crate = "ureq" },
+]
+skip = [
+    { crate = "syn:<3", reason = "der_derive 0.8 is still on syn 2; build time only" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

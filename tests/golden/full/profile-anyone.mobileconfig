@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+	<dict>
+		<key>PayloadContent</key>
+		<array>
+			<dict>
+				<key>EmailAccountDescription</key>
+				<string>Acme &amp; Sons &lt;Mail&gt;</string>
+				<key>EmailAccountType</key>
+				<string>EmailTypeIMAP</string>
+				<key>IncomingMailServerAuthentication</key>
+				<string>EmailAuthPassword</string>
+				<key>IncomingMailServerHostName</key>
+				<string>imap.acme.test</string>
+				<key>IncomingMailServerPortNumber</key>
+				<integer>993</integer>
+				<key>IncomingMailServerUseSSL</key>
+				<true/>
+				<key>OutgoingMailServerAuthentication</key>
+				<string>EmailAuthPassword</string>
+				<key>OutgoingMailServerHostName</key>
+				<string>smtp.acme.test</string>
+				<key>OutgoingMailServerPortNumber</key>
+				<integer>465</integer>
+				<key>OutgoingMailServerUseSSL</key>
+				<true/>
+				<key>OutgoingPasswordSameAsIncomingPassword</key>
+				<true/>
+				<key>PayloadDisplayName</key>
+				<string>Acme &amp; Sons &lt;Mail&gt;</string>
+				<key>PayloadIdentifier</key>
+				<string>test.acme.disco.f85e6043897531af.mail</string>
+				<key>PayloadType</key>
+				<string>com.apple.mail.managed</string>
+				<key>PayloadUUID</key>
+				<string>04723DA5-81A3-8121-9AEE-DB8B0FF28250</string>
+				<key>PayloadVersion</key>
+				<integer>1</integer>
+			</dict>
+			<dict>
+				<key>CalDAVAccountDescription</key>
+				<string>Acme &amp; Sons &lt;Mail&gt;</string>
+				<key>CalDAVHostName</key>
+				<string>dav.acme.test</string>
+				<key>CalDAVPort</key>
+				<integer>443</integer>
+				<key>CalDAVPrincipalURL</key>
+				<string>https://dav.acme.test/cal/</string>
+				<key>CalDAVUseSSL</key>
+				<true/>
+				<key>PayloadDisplayName</key>
+				<string>Acme &amp; Sons &lt;Mail&gt;</string>
+				<key>PayloadIdentifier</key>
+				<string>test.acme.disco.f85e6043897531af.caldav</string>
+				<key>PayloadType</key>
+				<string>com.apple.caldav.account</string>
+				<key>PayloadUUID</key>
+				<string>C3C2E854-43FD-879D-A72B-3B1D09CCA937</string>
+				<key>PayloadVersion</key>
+				<integer>1</integer>
+			</dict>
+			<dict>
+				<key>CardDAVAccountDescription</key>
+				<string>Acme &amp; Sons &lt;Mail&gt;</string>
+				<key>CardDAVHostName</key>
+				<string>dav.acme.test</string>
+				<key>CardDAVPort</key>
+				<integer>8443</integer>
+				<key>CardDAVPrincipalURL</key>
+				<string>https://dav.acme.test:8443/card/</string>
+				<key>CardDAVUseSSL</key>
+				<true/>
+				<key>PayloadDisplayName</key>
+				<string>Acme &amp; Sons &lt;Mail&gt;</string>
+				<key>PayloadIdentifier</key>
+				<string>test.acme.disco.f85e6043897531af.carddav</string>
+				<key>PayloadType</key>
+				<string>com.apple.carddav.account</string>
+				<key>PayloadUUID</key>
+				<string>2BDA1D80-368A-8CA7-9EBB-E0050BF8FC3C</string>
+				<key>PayloadVersion</key>
+				<integer>1</integer>
+			</dict>
+		</array>
+		<key>PayloadDisplayName</key>
+		<string>Acme &amp; Sons &lt;Mail&gt;</string>
+		<key>PayloadIdentifier</key>
+		<string>test.acme.disco.f85e6043897531af</string>
+		<key>PayloadOrganization</key>
+		<string>Acme &amp; Sons &lt;Mail&gt;</string>
+		<key>PayloadRemovalDisallowed</key>
+		<false/>
+		<key>PayloadType</key>
+		<string>Configuration</string>
+		<key>PayloadUUID</key>
+		<string>CE8958ED-4A6B-8525-8C76-85A90593BB21</string>
+		<key>PayloadVersion</key>
+		<integer>1</integer>
+	</dict>
+</plist>

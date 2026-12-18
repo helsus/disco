@@ -1,0 +1,26 @@
+name: Registry
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: registry
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: Tags resolve
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@v2.91.3
+        with:
+          tool: just@1.59.0
+      - run: just image-verify
+        env:
+          GH_TOKEN: ${{ github.token }}

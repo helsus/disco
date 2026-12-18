@@ -1,0 +1,50 @@
+# Rootless Quadlet unit: ~/.config/containers/systemd/disco.container
+# Check a new config before restarting (when signing, add the two --secret options):
+#   podman run --rm -v ~/.config/disco/disco.toml:/etc/disco/disco.toml:ro,z IMAGE \
+#     -c /etc/disco/disco.toml check
+# Check the running service (also sees a sealed passphrase): podman exec systemd-disco /disco check
+[Unit]
+Description=disco mail autoconfiguration
+
+[Container]
+# Deploy by digest.
+Image=ghcr.io/helsus/disco@sha256:<digest>
+# Explicit, so a changed image cannot run as root.
+User=65532:65532
+ReadOnly=true
+DropCapability=all
+NoNewPrivileges=true
+PidsLimit=64
+# The key stays in RAM: no swap, no core dumps.
+PodmanArgs=--memory=128m --memory-swap=128m
+Ulimit=core=0
+# Only the reverse proxy should reach it.
+PublishPort=127.0.0.1:8080:8080
+Environment=DISCO_CONFIG=/etc/disco/disco.toml
+# z: shared SELinux label, so `podman run ... check` can read it too.
+# Mode 0644: uid 65532 maps to a subuid, not to you.
+Volume=%h/.config/disco/disco.toml:/etc/disco/disco.toml:ro,z
+# Signing: `podman secret create` both files. On renewal, `--replace` them and restart.
+#Secret=disco-cert,type=mount,uid=65532,mode=0400
+#Secret=disco-key,type=mount,uid=65532,mode=0400
+# Encrypted key: seal the passphrase to this host's TPM, then set
+# password_file = "/run/credentials/disco-key-pass" in disco.toml:
+#   systemd-creds encrypt --user --name=disco-key-pass pass.txt ~/.config/disco/key-pass.cred
+# keep-id: the decrypted credential is readable by you only, so map you to uid 65532.
+#UserNS=keep-id:uid=65532,gid=65532
+#Volume=%d:/run/credentials:ro
+# Key in this host's TPM (key = "tpm:0x81000001?..."): you must be in the tss group.
+#AddDevice=/dev/tpmrm0
+#GroupAdd=keep-groups
+# Exec form: the image has no shell for the string form.
+HealthCmd=["/disco", "health"]
+HealthInterval=30s
+HealthOnFailure=kill
+StopTimeout=15
+
+[Service]
+Restart=on-failure
+#LoadCredentialEncrypted=disco-key-pass:%h/.config/disco/key-pass.cred
+
+[Install]
+WantedBy=default.target

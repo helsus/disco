@@ -1,0 +1,31 @@
+{
+  "editor.formatOnSave": true,
+  "[rust]": {
+    "editor.defaultFormatter": "rust-lang.rust-analyzer"
+  },
+  // The extension starts just-lsp from PATH.
+  "[just]": {
+    "editor.defaultFormatter": "nefrob.vscode-just-syntax"
+  },
+  "vscode-just.runInTerminal": true,
+  "vscode-just.useSingleTerminal": true,
+  "files.associations": {
+    "Containerfile": "dockerfile"
+  },
+  "rust-analyzer.check.command": "clippy",
+  "rust-analyzer.check.extraArgs": ["--locked", "--", "-D", "warnings"],
+  "rust-analyzer.cargo.allTargets": true,
+  // Own target directory: editor checks never block terminal builds.
+  "rust-analyzer.cargo.targetDir": true,
+  "rust-analyzer.files.exclude": ["target"],
+  "rust-analyzer.debug.engine": "vadimcn.vscode-lldb",
+  "lldb.showDisassembly": "never",
+  // The container seccomp profile blocks turning ASLR off.
+  "lldb.launch.initCommands": ["settings set target.disable-aslr false"],
+  "files.watcherExclude": {
+    "**/target/**": true
+  },
+  "search.exclude": {
+    "**/target": true
+  }
+}

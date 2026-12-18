@@ -1,0 +1,23 @@
+/target/
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz/coverage/
+*.profraw
+*.profdata
+.env
+*.key
+*.p12
+.DS_Store
+*.swp
+/.claude/settings.local.json
+/.claude/worktrees/
+# Files the docs/signing.md steps create
+fullchain.pem
+privkey.pem
+privkey.enc.pem
+tpm-auth
+*.ctx
+key.priv
+key.pub
+*.csr

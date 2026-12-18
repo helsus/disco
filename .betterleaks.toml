@@ -1,0 +1,7 @@
+# betterleaks: the default rules, less known non-secrets.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Lockfiles hold crate names, versions and checksums only"
+paths = ['''(^|/)Cargo\.lock$''']

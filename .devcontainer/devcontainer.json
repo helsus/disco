@@ -1,0 +1,51 @@
+{
+  "name": "disco",
+  "build": {
+    "dockerfile": "Containerfile"
+  },
+  "workspaceFolder": "/workspaces/disco",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/disco,type=bind",
+  "remoteUser": "root",
+  "init": true,
+  "capAdd": [
+    "SYS_PTRACE"
+  ],
+  "runArgs": [
+    "--security-opt",
+    "label=disable"
+  ],
+  "containerEnv": {
+    "CARGO_HOME": "/cache/cargo",
+    "CARGO_TARGET_DIR": "/cache/target",
+    "XDG_CACHE_HOME": "/cache/xdg"
+  },
+  "mounts": [
+    "source=disco-cache,target=/cache,type=volume"
+  ],
+  "forwardPorts": [
+    8080
+  ],
+  "portsAttributes": {
+    "8080": {
+      "label": "disco",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": [
+    "cargo",
+    "fetch",
+    "--locked"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "vadimcn.vscode-lldb",
+        "tamasfe.even-better-toml",
+        "EditorConfig.EditorConfig",
+        "nefrob.vscode-just-syntax",
+        "usernamehw.errorlens"
+      ]
+    }
+  }
+}

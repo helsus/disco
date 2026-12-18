@@ -1,0 +1,18 @@
+Third-party software statically linked into /disco, and the terms it is used under.
+disco itself: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE).
+AWS-LC (aws-lc-fips-sys): LICENSE-AWS-LC, with the notices of the code it bundles.
+
+Crates:
+{{#each crates}}
+{{{package.name}}} {{{package.version}}}: {{{license}}}
+{{/each}}
+{{#each licenses}}
+
+================================================================================
+{{{name}}} ({{{id}}}), used by:
+{{#each used_by}}
+{{{crate.name}}} {{{crate.version}}}
+{{/each}}
+--------------------------------------------------------------------------------
+{{{text}}}
+{{/each}}

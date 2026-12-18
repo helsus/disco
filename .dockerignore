@@ -1,0 +1,13 @@
+# Allowlist: sources only, never build output.
+*
+!Cargo.toml
+!Cargo.lock
+!build.rs
+!locales
+!rust-toolchain.toml
+!.cargo
+!src
+!assets
+!build
+!LICENSE-MIT
+!LICENSE-APACHE

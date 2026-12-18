@@ -1,0 +1,6 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+# Any bool parameter: an enum or two methods read better at the call site.
+max-fn-params-bools = 0

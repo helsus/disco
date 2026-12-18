@@ -1,0 +1,13 @@
+# Actions only: Dependabot keeps .github/workflows/actions.lock in step.
+# Crates and images: renovate.json.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

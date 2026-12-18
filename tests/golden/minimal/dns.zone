@@ -1,0 +1,15 @@
+; disco host: disco.example.net
+autoconfig.example.com.         CNAME disco.example.net.  ; Thunderbird and friends
+autodiscover.example.com.       CNAME disco.example.net.  ; Outlook, Microsoft AutoDetect
+; RFC 6186 / RFC 8314
+_imaps._tcp.example.com.        SRV 0 1 993 mail.example.com.
+_submissions._tcp.example.com.  SRV 0 1 465 mail.example.com.
+_imap._tcp.example.com.         SRV 0 0 0 .  ; not offered
+_pop3s._tcp.example.com.        SRV 0 0 0 .
+_pop3._tcp.example.com.         SRV 0 0 0 .
+_submission._tcp.example.com.   SRV 0 0 0 .
+; PACC (draft-ietf-mailmaint-pacc-05). When the digest changes, keep the old TXT for one TTL
+ua-auto-config.example.com.     CNAME disco.example.net.
+_ua-auto-config.example.com.    TXT "v=UAAC1; a=sha256; d=abzT/btmpH1+F1oNc4JwknwhGqL3YedYXtsZ1zCTtLk="
+; the proxy on disco.example.net needs a certificate valid for: autoconfig.example.com, autodiscover.example.com, ua-auto-config.example.com (TLS 1.3)
+; verify: dig +short CNAME autoconfig.example.com; dig +short SRV _imaps._tcp.example.com; dig +short TXT _ua-auto-config.example.com

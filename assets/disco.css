@@ -1,0 +1,436 @@
+/* Brand hooks: override these variables in the [ui] css file. */
+:root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #10151c;
+    --muted: #55606e;
+    --line: #d6dbe1;
+    --panel: #f2f4f7;
+    --field: #6a7584;
+    --accent: #1a45c8;
+    --accent-hover: #12339a;
+    --accent-fg: #ffffff;
+    --error: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0f1318;
+        --fg: #e9ecf1;
+        --muted: #a4aebb;
+        --line: #2b333e;
+        --panel: #181e26;
+        --field: #808b9a;
+        --accent: #a3b8ff;
+        --accent-hover: #c2d0ff;
+        --accent-fg: #0b1433;
+        --error: #ffb4ab;
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Above every display rule below: copy buttons stay hidden without the script. */
+[hidden] {
+    display: none !important;
+}
+
+/* Read by screen readers, not shown: the copy outcome. */
+.status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: clamp(2rem, 9vh, 6rem) 1rem 2rem;
+    background: var(--bg);
+    color: var(--fg);
+    font: 1rem/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    margin: 0;
+    font-weight: 650;
+    line-height: 1.2;
+}
+
+h1 {
+    font-size: clamp(1.75rem, 1.3rem + 2.2vw, 2.5rem);
+}
+
+h2 {
+    margin-top: 3.5rem;
+    padding-bottom: 1rem;
+    font-size: clamp(1.25rem, 1.05rem + 1vw, 1.625rem);
+    overflow-wrap: anywhere;
+    border-bottom: 2px solid var(--fg);
+}
+
+h3 {
+    font-size: 1rem;
+}
+
+h4 {
+    font-size: 0.9375rem;
+}
+
+p {
+    margin: 0.5rem 0 0;
+}
+
+a {
+    color: var(--accent);
+    text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Focused by the script, not by the visitor. */
+h2:focus {
+    outline: none;
+}
+
+header p,
+section p,
+figcaption,
+dt {
+    color: var(--muted);
+}
+
+header,
+.lookup,
+.error {
+    max-width: 34rem;
+}
+
+header p {
+    font-size: 1.0625rem;
+}
+
+/* An operator logo from [ui]: sized here, the markup has no width or height. */
+header img {
+    display: block;
+    max-width: 100%;
+    max-height: 2.5rem;
+    width: auto;
+    margin-bottom: 1.25rem;
+}
+
+.lookup {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 2rem;
+}
+
+label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+input,
+button {
+    min-height: 3rem;
+    padding: 0 1rem;
+    font: inherit;
+    border-radius: 0.25rem;
+}
+
+input {
+    min-width: 0;
+    font-size: 1.125rem;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--field);
+}
+
+input[aria-invalid] {
+    border-color: var(--error);
+}
+
+button {
+    font-weight: 600;
+    color: var(--accent-fg);
+    background: var(--accent);
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--accent-hover);
+}
+
+.error {
+    margin-top: 0.75rem;
+    font-weight: 500;
+    color: var(--error);
+}
+
+.error code {
+    font-weight: 400;
+}
+
+@media (min-width: 30rem) {
+
+    /* One control: the field and its button share an edge. */
+    .lookup {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 0;
+    }
+
+    label {
+        grid-column: 1 / -1;
+    }
+
+    .lookup input {
+        border-inline-end: 0;
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    .lookup button {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+}
+
+section {
+    padding: 1.5rem 0 1.75rem;
+    border-bottom: 1px solid var(--line);
+}
+
+section>p {
+    max-width: 38rem;
+}
+
+h3+p,
+h3+.install,
+h3+.account {
+    margin-top: 0.75rem;
+}
+
+.install+ol {
+    margin-top: 1rem;
+}
+
+ol {
+    margin: 0.75rem 0 0;
+    padding-inline-start: 1.25rem;
+    max-width: 38rem;
+}
+
+li+li {
+    margin-top: 0.25rem;
+}
+
+figure {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin: 1.25rem 0 0;
+}
+
+svg {
+    flex: none;
+    width: 7.5rem;
+    height: 7.5rem;
+    border: 1px solid var(--line);
+}
+
+/* Narrow: one labelled block per server. */
+dl {
+    margin: 0;
+}
+
+.account,
+.server {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.server:last-of-type {
+    border-bottom: 0;
+}
+
+.server+p {
+    margin-top: 0.25rem;
+}
+
+.server dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 1rem;
+    margin-top: 0.5rem;
+}
+
+.server dl>div:first-child {
+    grid-column: 1 / -1;
+}
+
+dt {
+    font-size: 0.8125rem;
+}
+
+.account dt {
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: var(--fg);
+}
+
+dd {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    min-height: 2rem;
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+code {
+    font: 0.9375rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+    /* Hosts and URLs read left to right in every language. */
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+.copy {
+    flex: none;
+    min-height: 2rem;
+    padding: 0 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--fg);
+    background: transparent;
+    border-color: var(--field);
+}
+
+.copy:hover {
+    background: var(--panel);
+}
+
+/* Wide enough: the blocks line up as a table, the first server's labels head the columns. */
+@media (min-width: 40rem) {
+
+    .account>div,
+    .server {
+        display: grid;
+        grid-template-columns: 7rem minmax(0, 1fr);
+        column-gap: 1rem;
+    }
+
+    .server {
+        align-items: start;
+        padding: 0.5rem 0;
+    }
+
+    h4,
+    .account dt {
+        line-height: 2rem;
+    }
+
+    .server dt {
+        line-height: 1.25rem;
+    }
+
+    /* Past the label row. */
+    .account+.server h4 {
+        margin-top: 1.25rem;
+    }
+
+    .server dl {
+        grid-template-columns: minmax(0, 1fr) 4rem 6.5rem;
+        margin-top: 0;
+    }
+
+    .server dl>div:first-child {
+        grid-column: 1;
+    }
+
+    .server dl>div:last-child {
+        grid-column: 3;
+    }
+
+    dd {
+        justify-content: start;
+    }
+
+    /* Still read out with each value. */
+    .server~.server dt {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* Section titles move to their own column. */
+@media (min-width: 56rem) {
+    section {
+        display: grid;
+        grid-template-columns: 14rem minmax(0, 1fr);
+        column-gap: 2rem;
+    }
+
+    section>* {
+        grid-column: 2;
+    }
+
+    /* Rows are implicit, so `1 / -1` would end at row 1; 8 outnumbers any section's children. */
+    section>h3 {
+        grid-column: 1;
+        grid-row: 1 / span 8;
+        line-height: 1.5;
+    }
+
+    section> :nth-child(2) {
+        margin-top: 0;
+    }
+
+    section>.account {
+        padding-top: 0;
+    }
+}
+
+footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2.5rem;
+    font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    input,
+    button {
+        transition: background-color 120ms, border-color 120ms;
+    }
+}

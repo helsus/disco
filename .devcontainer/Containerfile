@@ -1,0 +1,34 @@
+FROM docker.io/library/rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl git less openssh-client procps \
+      build-essential cmake golang-go perl openssl softhsm2 swtpm \
+    && rm -rf /var/lib/apt/lists/*
+
+# renovate: datasource=github-releases depName=cargo-bins/cargo-binstall extractVersion=^v(?<version>.+)$
+ARG BINSTALL_VERSION=1.30.0
+# Renovate bumps only the version: update both sha256 with it.
+ARG BINSTALL_SHA256_AMD64=228d7123924318c2c1d86dbdac773660d8234e2c3de72f3f364de470b1f79467
+ARG BINSTALL_SHA256_ARM64=a6ecf6ba095275c13bf859566a541e820c699346250c57ea8d17b222050aaef7
+# renovate: datasource=github-releases depName=cli/cli extractVersion=^v(?<version>.+)$
+ARG GH_VERSION=2.108.0
+# Renovate bumps only the version: update both sha256 with it.
+ARG GH_SHA256_AMD64=09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
+ARG GH_SHA256_ARM64=46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02
+ARG TARGETARCH
+
+RUN rustup component add clippy rustfmt rust-src llvm-tools \
+    && case "${TARGETARCH}" in \
+         amd64) arch=x86_64 sha="${BINSTALL_SHA256_AMD64}" gh_sha="${GH_SHA256_AMD64}" ;; \
+         arm64) arch=aarch64 sha="${BINSTALL_SHA256_ARM64}" gh_sha="${GH_SHA256_ARM64}" ;; \
+         *) exit 1 ;; \
+       esac \
+    && curl -fsSLo /tmp/binstall.tgz "https://github.com/cargo-bins/cargo-binstall/releases/download/v${BINSTALL_VERSION}/cargo-binstall-${arch}-unknown-linux-musl.tgz" \
+    && echo "${sha}  /tmp/binstall.tgz" | sha256sum -c - \
+    && tar -xzf /tmp/binstall.tgz -C /tmp cargo-binstall \
+    && /tmp/cargo-binstall -y --locked --disable-strategies compile --install-path /usr/local/bin \
+       just@1.59.0 cargo-deny@0.22.3 cargo-nextest@0.9.154 just-lsp@0.13.1 zizmor@1.33.1 \
+    && curl -fsSLo /tmp/gh.tgz "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${TARGETARCH}.tar.gz" \
+    && echo "${gh_sha}  /tmp/gh.tgz" | sha256sum -c - \
+    && tar -xzf /tmp/gh.tgz -C /usr/local/bin --strip-components=2 "gh_${GH_VERSION}_linux_${TARGETARCH}/bin/gh" \
+    && rm -rf /tmp/binstall.tgz /tmp/cargo-binstall /tmp/gh.tgz /usr/local/cargo/registry /usr/local/cargo/git

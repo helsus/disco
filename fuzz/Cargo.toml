@@ -1,0 +1,37 @@
+[package]
+name = "disco-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Not part of the disco build: run with `just fuzz <target>` (nightly).
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+quick-xml = { version = "0.42.0", default-features = false }
+thiserror = "2.0.21"
+
+[[bin]]
+name = "address"
+path = "fuzz_targets/address.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pox_request"
+path = "fuzz_targets/pox_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "accept_language"
+path = "fuzz_targets/accept_language.rs"
+test = false
+doc = false
+bench = false

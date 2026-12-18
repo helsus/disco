@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+	<dict>
+		<key>PayloadContent</key>
+		<array>
+			<dict>
+				<key>EmailAccountDescription</key>
+				<string>Example Mail</string>
+				<key>EmailAccountType</key>
+				<string>EmailTypeIMAP</string>
+				<key>IncomingMailServerAuthentication</key>
+				<string>EmailAuthPassword</string>
+				<key>IncomingMailServerHostName</key>
+				<string>mail.example.com</string>
+				<key>IncomingMailServerPortNumber</key>
+				<integer>993</integer>
+				<key>IncomingMailServerUseSSL</key>
+				<true/>
+				<key>OutgoingMailServerAuthentication</key>
+				<string>EmailAuthPassword</string>
+				<key>OutgoingMailServerHostName</key>
+				<string>mail.example.com</string>
+				<key>OutgoingMailServerPortNumber</key>
+				<integer>465</integer>
+				<key>OutgoingMailServerUseSSL</key>
+				<true/>
+				<key>OutgoingPasswordSameAsIncomingPassword</key>
+				<true/>
+				<key>PayloadDisplayName</key>
+				<string>Example Mail</string>
+				<key>PayloadIdentifier</key>
+				<string>com.example.disco.031814cda064363b.mail</string>
+				<key>PayloadType</key>
+				<string>com.apple.mail.managed</string>
+				<key>PayloadUUID</key>
+				<string>DD244B81-9C7F-8362-8F90-21CE832D4E8C</string>
+				<key>PayloadVersion</key>
+				<integer>1</integer>
+			</dict>
+		</array>
+		<key>PayloadDisplayName</key>
+		<string>Example Mail</string>
+		<key>PayloadIdentifier</key>
+		<string>com.example.disco.031814cda064363b</string>
+		<key>PayloadOrganization</key>
+		<string>Example Mail</string>
+		<key>PayloadRemovalDisallowed</key>
+		<false/>
+		<key>PayloadType</key>
+		<string>Configuration</string>
+		<key>PayloadUUID</key>
+		<string>69559447-1C3C-8D2D-863D-6CBFDA79FE69</string>
+		<key>PayloadVersion</key>
+		<integer>1</integer>
+	</dict>
+</plist>

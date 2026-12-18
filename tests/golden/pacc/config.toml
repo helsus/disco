@@ -1,0 +1,17 @@
+[providers.pacc]
+name = "Pacc Mail"
+short_name = "Pacc"
+help_url = "https://pacc.test/help"
+domains = ["pacc.test"]
+servers = [
+  { type = "jmap", url = "https://jmap.pacc.test/.well-known/jmap" },
+  { type = "imap", host = "imap.pacc.test" },
+  { type = "pop3", host = "pop.pacc.test" },
+  { type = "smtp", host = "smtp.pacc.test" },
+  { type = "caldav", url = "https://dav.pacc.test/.well-known/caldav" },
+  { type = "carddav", url = "https://dav.pacc.test/.well-known/carddav" },
+]
+
+[providers.pacc.oauth]
+issuer = "https://auth.pacc.test"
+username_endpoint = "https://auth.pacc.test/username"

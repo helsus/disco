@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run disco",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": { "args": ["build", "--locked", "--bin", "disco"], "filter": { "name": "disco", "kind": "bin" } },
+      "args": ["--config", "target/dev/disco.toml", "serve"],
+      "preLaunchTask": "dev-config",
+      "env": { "RUST_LOG": "debug" },
+      "cwd": "${workspaceFolder}",
+      "sourceLanguages": ["rust"]
+    },
+    {
+      "name": "Unit tests",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": { "args": ["test", "--locked", "--no-run", "--bin", "disco"], "filter": { "name": "disco", "kind": "bin" } },
+      "args": ["${input:test}", "--test-threads=1", "--nocapture"],
+      "cwd": "${workspaceFolder}",
+      "sourceLanguages": ["rust"]
+    },
+    {
+      "name": "Attach to a process",
+      "type": "lldb",
+      "request": "attach",
+      "pid": "${command:pickProcess}",
+      "sourceLanguages": ["rust"]
+    }
+  ],
+  "inputs": [
+    { "id": "test", "type": "promptString", "description": "Test name filter (empty: all)", "default": "" }
+  ]
+}

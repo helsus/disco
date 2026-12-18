@@ -1,0 +1,16 @@
+[providers.acme]
+name = "Acme & Sons <Mail>"
+short_name = "Acme"
+help_url = "https://help.acme.test/mail?lang=en&x=1"
+username = "%EMAILLOCALPART%"
+domains = ["acme.test", "*.acme.test"]
+servers = [
+  { type = "imap", host = "imap.acme.test" },
+  { type = "imap", host = "imap.acme.test", socket = "starttls" },
+  { type = "pop3", host = "pop.acme.test", port = 1995, days_on_server = 14 },
+  { type = "jmap", url = "https://jmap.acme.test/.well-known/jmap" },
+  { type = "smtp", host = "smtp.acme.test" },
+  { type = "smtp", host = "smtp.acme.test", socket = "starttls" },
+  { type = "caldav", url = "https://dav.acme.test/cal/" },
+  { type = "carddav", url = "https://dav.acme.test:8443/card/" },
+]

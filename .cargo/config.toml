@@ -1,0 +1,28 @@
+[net]
+retry = 3
+
+[resolver]
+incompatible-rust-versions = "fallback"
+
+# rustc already links PIE, full RELRO, NX stack and --as-needed on these targets.
+# No relocation-model: cc would pass it to AWS-LC, which wants only cc's own C flags.
+# x86-64-v2: the AL2023 baseline.
+[target.x86_64-unknown-linux-gnu]
+rustflags = [
+    "-C", "target-cpu=x86-64-v2",
+    "-C", "link-arg=-zseparate-code",
+]
+
+# No branch-protection: cc would pass it to AWS-LC, which wants only cc's own C flags.
+[target.aarch64-unknown-linux-gnu]
+rustflags = [
+    "-C", "link-arg=-zseparate-code",
+]
+
+[env]
+# AWS-LC FIPS runs Go tools from its own tree: no downloads, no toolchain switch.
+GOTOOLCHAIN = "local"
+GOPROXY = "off"
+GOFLAGS = "-mod=mod"
+# Tests only: SoftHSM2 reads its token directory from this file, which the tests write.
+SOFTHSM2_CONF = { value = "target/softhsm2.conf", relative = true }

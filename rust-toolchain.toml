@@ -1,0 +1,5 @@
+[toolchain]
+# renovate: datasource=docker depName=rust
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt", "rust-src"]

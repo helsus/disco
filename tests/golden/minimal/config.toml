@@ -1,0 +1,7 @@
+[providers.example]
+name = "Example Mail"
+domains = ["example.com"]
+servers = [
+  { type = "imap", host = "mail.example.com" },
+  { type = "smtp", host = "mail.example.com" },
+]

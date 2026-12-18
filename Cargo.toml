@@ -1,0 +1,115 @@
+[package]
+name = "disco"
+description = "Mail client autoconfiguration: Thunderbird autoconfig, Outlook autodiscover, Apple mobileconfig"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/helsus/disco"
+readme = "README.md"
+keywords = ["autodiscover", "autoconfig", "email", "imap", "smtp"]
+categories = ["email", "web-programming::http-server", "command-line-utilities"]
+publish = false
+
+[dependencies]
+aws-lc-rs = { version = "1.20.0", default-features = false, features = ["alloc", "fips"] }
+# Under aws-lc-rs; pinned so the crypto module changes only by a reviewed edit here.
+aws-lc-fips-sys = { version = "=0.14.5", default-features = false }
+# X.509 parsing and DER encoding only, no crypto. CMS SignedData is encoded in sign/cms.rs.
+der = { version = "0.8.3", default-features = false, features = ["alloc", "oid", "pem", "zeroize"] }
+x509-cert = { version = "0.3.2", default-features = false }
+# Encrypted key parameters (PBES2) only; AWS-LC decrypts.
+pkcs5 = { version = "0.8.1", default-features = false }
+# Keys in an HSM or cloud KMS: loads the vendor's PKCS#11 module at runtime.
+cryptoki = { version = "0.12.1", default-features = false }
+axum = { version = "0.8.9", default-features = false, features = ["form", "matched-path", "query"] }
+base64ct = { version = "1.8.3", default-features = false }
+# Already under axum; direct for the accept loop, as axum::serve sets no header read timer.
+hyper = { version = "1.13.1", default-features = false, features = ["http1", "server"] }
+hyper-util = { version = "0.1.22", default-features = false, features = ["http1", "server-graceful", "tokio"] }
+lexopt = "0.3.2"
+qrcodegen = "1.8.0"
+quick-xml = { version = "0.42.0", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["alloc"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+toml = { version = "1.2.3", default-features = false, features = ["parse", "serde", "std"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+tracing = { version = "0.1.45", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "json", "std"] }
+
+[dev-dependencies]
+# Tests only: throwaway chains, and an implementation independent of AWS-LC to verify with.
+cms = { version = "=0.3.0-rc.2", default-features = false }
+p256 = { version = "0.14.0", default-features = false, features = ["alloc", "ecdsa", "getrandom", "pem"] }
+p384 = { version = "0.14.0", default-features = false, features = ["alloc", "ecdsa", "getrandom", "pem"] }
+rsa = { version = "0.10.0", default-features = false, features = ["encoding", "getrandom", "pkcs1v15", "std"] }
+sha2 = { version = "0.11.3", default-features = false }
+x509-cert = { version = "0.3.2", default-features = false, features = ["builder", "pem", "std"] }
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+tokio = { version = "1.54.2", features = ["io-util", "macros", "test-util"] }
+
+[build-dependencies]
+# build.rs only, never linked into the binary: reads locales/*.po.
+polib = "0.3.0"
+# Generates lang.rs as tokens; already in the build graph (bindgen, der_derive).
+proc-macro2 = { version = "1.0.107", default-features = false }
+quote = { version = "1.0.47", default-features = false }
+
+[lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "warn"
+missing_debug_implementations = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.clippy]
+all = { level = "warn", priority = -2 }
+pedantic = { level = "warn", priority = -1 }
+# `all` must not weaken Clippy's default correctness errors.
+correctness = { level = "deny", priority = -1 }
+# Panics: return errors instead.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+panic_in_result_fn = "deny"
+missing_assert_message = "warn"
+# Suppressions are `#[expect(..., reason = "...")]`: explained, and flagged once stale.
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+fn_params_excessive_bools = "warn"
+struct_excessive_bools = "warn"
+clone_on_ref_ptr = "warn"
+redundant_clone = "warn"
+rc_buffer = "warn"
+string_add = "warn"
+wildcard_imports = "warn"
+# Casts that silently lose information: From / TryFrom.
+as_conversions = "warn"
+# Leftovers; output goes through tracing.
+dbg_macro = "warn"
+todo = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+[profile.release]
+# Small requests, no hot loops in Rust; the crypto is AWS-LC at -O2 (below).
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+overflow-checks = true
+strip = "symbols"
+
+# cmake-rs builds RelWithDebInfo from opt-level 2 with debug info; the strip above drops it.
+[profile.release.package.aws-lc-fips-sys]
+opt-level = 2
+debug = true

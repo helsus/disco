@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+	<dict>
+		<key>PayloadContent</key>
+		<array>
+			<dict>
+				<key>EmailAccountDescription</key>
+				<string>Pacc Mail</string>
+				<key>EmailAccountType</key>
+				<string>EmailTypeIMAP</string>
+				<key>IncomingMailServerAuthentication</key>
+				<string>EmailAuthPassword</string>
+				<key>IncomingMailServerHostName</key>
+				<string>imap.pacc.test</string>
+				<key>IncomingMailServerPortNumber</key>
+				<integer>993</integer>
+				<key>IncomingMailServerUseSSL</key>
+				<true/>
+				<key>OutgoingMailServerAuthentication</key>
+				<string>EmailAuthPassword</string>
+				<key>OutgoingMailServerHostName</key>
+				<string>smtp.pacc.test</string>
+				<key>OutgoingMailServerPortNumber</key>
+				<integer>465</integer>
+				<key>OutgoingMailServerUseSSL</key>
+				<true/>
+				<key>OutgoingPasswordSameAsIncomingPassword</key>
+				<true/>
+				<key>PayloadDisplayName</key>
+				<string>Pacc Mail</string>
+				<key>PayloadIdentifier</key>
+				<string>test.pacc.disco.98aea2a31bda8682.mail</string>
+				<key>PayloadType</key>
+				<string>com.apple.mail.managed</string>
+				<key>PayloadUUID</key>
+				<string>04858EEF-20D2-8721-AB43-50316017B381</string>
+				<key>PayloadVersion</key>
+				<integer>1</integer>
+			</dict>
+			<dict>
+				<key>CalDAVAccountDescription</key>
+				<string>Pacc Mail</string>
+				<key>CalDAVHostName</key>
+				<string>dav.pacc.test</string>
+				<key>CalDAVPort</key>
+				<integer>443</integer>
+				<key>CalDAVPrincipalURL</key>
+				<string>https://dav.pacc.test/.well-known/caldav</string>
+				<key>CalDAVUseSSL</key>
+				<true/>
+				<key>PayloadDisplayName</key>
+				<string>Pacc Mail</string>
+				<key>PayloadIdentifier</key>
+				<string>test.pacc.disco.98aea2a31bda8682.caldav</string>
+				<key>PayloadType</key>
+				<string>com.apple.caldav.account</string>
+				<key>PayloadUUID</key>
+				<string>C5744545-8461-8958-BC0E-21CE4A2B2A7B</string>
+				<key>PayloadVersion</key>
+				<integer>1</integer>
+			</dict>
+			<dict>
+				<key>CardDAVAccountDescription</key>
+				<string>Pacc Mail</string>
+				<key>CardDAVHostName</key>
+				<string>dav.pacc.test</string>
+				<key>CardDAVPort</key>
+				<integer>443</integer>
+				<key>CardDAVPrincipalURL</key>
+				<string>https://dav.pacc.test/.well-known/carddav</string>
+				<key>CardDAVUseSSL</key>
+				<true/>
+				<key>PayloadDisplayName</key>
+				<string>Pacc Mail</string>
+				<key>PayloadIdentifier</key>
+				<string>test.pacc.disco.98aea2a31bda8682.carddav</string>
+				<key>PayloadType</key>
+				<string>com.apple.carddav.account</string>
+				<key>PayloadUUID</key>
+				<string>C81EF7D6-12BB-80FE-B6AD-53B50168A29A</string>
+				<key>PayloadVersion</key>
+				<integer>1</integer>
+			</dict>
+		</array>
+		<key>PayloadDisplayName</key>
+		<string>Pacc Mail</string>
+		<key>PayloadIdentifier</key>
+		<string>test.pacc.disco.98aea2a31bda8682</string>
+		<key>PayloadOrganization</key>
+		<string>Pacc Mail</string>
+		<key>PayloadRemovalDisallowed</key>
+		<false/>
+		<key>PayloadType</key>
+		<string>Configuration</string>
+		<key>PayloadUUID</key>
+		<string>EA68F1F0-62E4-87E3-9BE0-DAC069C9EEB9</string>
+		<key>PayloadVersion</key>
+		<integer>1</integer>
+	</dict>
+</plist>

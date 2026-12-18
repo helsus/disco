@@ -1,0 +1,141 @@
+# disco setup page. msgctxt is the field name in the generated `Lang`.
+msgid ""
+msgstr ""
+"Project-Id-Version: disco\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. The language's own name, shown in the language switch.
+msgctxt "language"
+msgid "English"
+msgstr ""
+
+msgctxt "title"
+msgid "Set up your email"
+msgstr ""
+
+msgctxt "intro"
+msgid "Enter your email address to see how to set it up on your device."
+msgstr ""
+
+msgctxt "label"
+msgid "Your email address"
+msgstr ""
+
+msgctxt "submit"
+msgid "Show setup"
+msgstr ""
+
+msgctxt "invalid"
+msgid "Enter an address like name@example.com."
+msgstr ""
+
+#. Followed by the domain.
+msgctxt "unknown"
+msgid "This server has no settings for this domain:"
+msgstr ""
+
+#. {} is the address.
+msgctxt "result"
+msgid "Settings for {}"
+msgstr ""
+
+msgctxt "apple"
+msgid "Apple Mail (iPhone, iPad, Mac)"
+msgstr ""
+
+msgctxt "install"
+msgid "Install profile"
+msgstr ""
+
+msgctxt "unavailable"
+msgid "The profile cannot be downloaded right now. Try again later."
+msgstr ""
+
+msgctxt "step1"
+msgid "Choose Install profile and allow the download."
+msgstr ""
+
+msgctxt "step2"
+msgid "Open Settings (on a Mac: System Settings), then install the downloaded profile."
+msgstr ""
+
+msgctxt "step3"
+msgid "Enter your password when asked. It is not part of the profile."
+msgstr ""
+
+msgctxt "safari"
+msgid "On iPhone and iPad, open this page in Safari: other browsers cannot install profiles."
+msgstr ""
+
+msgctxt "qr_title"
+msgid "QR code that opens this page"
+msgstr ""
+
+msgctxt "qr_caption"
+msgid "Scan to open this page on your phone."
+msgstr ""
+
+msgctxt "others"
+msgid "Thunderbird and other apps"
+msgstr ""
+
+msgctxt "others_text"
+msgid "Enter your address in the app; it finds the rest."
+msgstr ""
+
+msgctxt "manual"
+msgid "Manual settings"
+msgstr ""
+
+msgctxt "server"
+msgid "Server"
+msgstr ""
+
+msgctxt "port"
+msgid "Port"
+msgstr ""
+
+msgctxt "security"
+msgid "Security"
+msgstr ""
+
+msgctxt "username"
+msgid "Username"
+msgstr ""
+
+msgctxt "outlook1"
+msgid "New Outlook and Outlook mobile set up accounts through Microsoft's servers, so your password passes through Microsoft."
+msgstr ""
+
+msgctxt "outlook2"
+msgid "If Outlook does not find your settings, choose IMAP and enter the values above."
+msgstr ""
+
+#. Button text.
+msgctxt "copy"
+msgid "Copy"
+msgstr ""
+
+#. The copy button's accessible name; {} is the field, such as "Username" or "IMAP server".
+msgctxt "copy_label"
+msgid "Copy {}"
+msgstr ""
+
+#. {} is a protocol, such as IMAP.
+msgctxt "server_kind"
+msgid "{} server"
+msgstr ""
+
+msgctxt "copied"
+msgid "Copied"
+msgstr ""
+
+msgctxt "copy_failed"
+msgid "Copy failed"
+msgstr ""
+
+msgctxt "help"
+msgid "Help"
+msgstr ""

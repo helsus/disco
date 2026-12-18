@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<clientConfig version="1.1">
+  <emailProvider id="pacc.test">
+    <domain>pacc.test</domain>
+    <displayName>Pacc Mail</displayName>
+    <displayShortName>Pacc</displayShortName>
+    <incomingServer type="imap">
+      <hostname>imap.pacc.test</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <authentication>password-cleartext</authentication>
+      <username>%EMAILADDRESS%</username>
+    </incomingServer>
+    <incomingServer type="pop3">
+      <hostname>pop.pacc.test</hostname>
+      <port>995</port>
+      <socketType>SSL</socketType>
+      <authentication>password-cleartext</authentication>
+      <username>%EMAILADDRESS%</username>
+    </incomingServer>
+    <incomingServer type="jmap">
+      <url>https://jmap.pacc.test/.well-known/jmap</url>
+      <authentication system="http">Basic</authentication>
+      <username>%EMAILADDRESS%</username>
+    </incomingServer>
+    <outgoingServer type="smtp">
+      <hostname>smtp.pacc.test</hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <authentication>password-cleartext</authentication>
+      <username>%EMAILADDRESS%</username>
+    </outgoingServer>
+    <documentation url="https://pacc.test/help">
+      <descr lang="en">Pacc Mail</descr>
+    </documentation>
+  </emailProvider>
+  <calendar type="caldav">
+    <url>https://dav.pacc.test/.well-known/caldav</url>
+    <authentication system="http">Basic</authentication>
+    <username>%EMAILADDRESS%</username>
+  </calendar>
+  <addressbook type="carddav">
+    <url>https://dav.pacc.test/.well-known/carddav</url>
+    <authentication system="http">Basic</authentication>
+    <username>%EMAILADDRESS%</username>
+  </addressbook>
+</clientConfig>

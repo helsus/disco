@@ -1,0 +1,19 @@
+; disco host: disco.example.net
+autoconfig.acme.test.         CNAME disco.example.net.  ; Thunderbird and friends
+autodiscover.acme.test.       CNAME disco.example.net.  ; Outlook, Microsoft AutoDetect
+; RFC 6186 / RFC 8314
+_imaps._tcp.acme.test.        SRV 0 1 993 imap.acme.test.
+_imap._tcp.acme.test.         SRV 10 1 143 imap.acme.test.
+_pop3s._tcp.acme.test.        SRV 20 1 1995 pop.acme.test.
+_submissions._tcp.acme.test.  SRV 0 1 465 smtp.acme.test.
+_submission._tcp.acme.test.   SRV 10 1 587 smtp.acme.test.
+_pop3._tcp.acme.test.         SRV 0 0 0 .  ; not offered
+; RFC 8620 / RFC 6764
+_jmap._tcp.acme.test.         SRV 0 1 443 jmap.acme.test.
+_caldavs._tcp.acme.test.      SRV 0 1 443 dav.acme.test.
+_caldavs._tcp.acme.test.      TXT "path=/cal/"
+_carddavs._tcp.acme.test.     SRV 0 1 8443 dav.acme.test.
+_carddavs._tcp.acme.test.     TXT "path=/card/"
+; PACC: no document for this provider: username is not %EMAILADDRESS% (PACC uses the full address)
+; the proxy on disco.example.net needs a certificate valid for: autoconfig.acme.test, autodiscover.acme.test
+; verify: dig +short CNAME autoconfig.acme.test; dig +short SRV _imaps._tcp.acme.test

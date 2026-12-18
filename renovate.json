@@ -1,0 +1,184 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommitsDisabled"
+  ],
+  "minimumReleaseAge": "3 days",
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "rust-toolchain": {
+    "description": "The regex manager tracks rust-toolchain.toml with the rust images",
+    "enabled": false
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Versions under a `# renovate: datasource=... depName=...` comment",
+      "managerFilePatterns": [
+        "/(^|/)Containerfile$/",
+        "/^Justfile$/",
+        "/^rust-toolchain\\.toml$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( extractVersion=(?<extractVersion>\\S+))?\\s*\\n[^\\n]*?=\\s*\"?(?<currentValue>[^\\s\"]+)\"?"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "AL2023 base: the digest sits in its own ARG for the base.digest label",
+      "managerFilePatterns": [
+        "/^Containerfile$/"
+      ],
+      "matchStrings": [
+        "ARG AL2023_DIGEST=(?<currentDigest>sha256:[a-f0-9]{64})\\nARG AL2023=(?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Images by tag and digest: BuildKit and the SBOM scanner in the workflows",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/",
+        "/^Justfile$/"
+      ],
+      "matchStrings": [
+        "(?<depName>[a-z0-9.-]+\\.[a-z]+/[a-z0-9._/-]+):(?<currentValue>v?\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "GitHub raw URLs pinned to a commit of the default branch",
+      "managerFilePatterns": [
+        "/^Justfile$/"
+      ],
+      "matchStrings": [
+        "https://raw\\.githubusercontent\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/(?<currentDigest>[a-f0-9]{40})"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}",
+      "currentValueTemplate": "main"
+    },
+    {
+      "customType": "regex",
+      "description": "Runner labels, matrix included",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "\\b(?<depName>ubuntu)-(?<currentValue>\\d+\\.\\d+(-arm)?)\\b"
+      ],
+      "datasourceTemplate": "github-runners"
+    },
+    {
+      "customType": "regex",
+      "description": "Cargo tools installed by taiki-e/install-action",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStringsStrategy": "recursive",
+      "matchStrings": [
+        "tool: [^\\n]+",
+        "(?<depName>[a-z][a-z0-9_-]*)@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "crate"
+    },
+    {
+      "customType": "regex",
+      "description": "Cargo tools installed by cargo-binstall in the dev container",
+      "managerFilePatterns": [
+        "/^\\.devcontainer/Containerfile$/"
+      ],
+      "matchStringsStrategy": "recursive",
+      "matchStrings": [
+        "cargo-binstall -y [^\\n]*\\\\\\n[^\\n]+",
+        "\\s(?<depName>[a-z][a-z0-9_-]*)@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "crate"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Dependabot owns the actions and actions.lock; Renovate would rewrite tags to digests. The regex managers on the workflows stay on",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "rust-toolchain.toml takes a version, not a digest",
+      "matchFileNames": [
+        "rust-toolchain.toml"
+      ],
+      "pinDigests": false
+    },
+    {
+      "description": "rust-toolchain.toml and both rust images in one PR: the image builds with its own toolchain",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "docker.io/library/rust",
+        "library/rust",
+        "rust"
+      ],
+      "groupName": "rust"
+    },
+    {
+      "description": "Tool versions: CI, the release image and the dev container move together",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchDatasources": [
+        "crate"
+      ],
+      "groupName": "cargo tools"
+    },
+    {
+      "description": "The release asset digest is not tracked",
+      "matchPackageNames": [
+        "cargo-bins/cargo-binstall"
+      ],
+      "prBodyNotes": [
+        "Update `BINSTALL_SHA256_AMD64` and `BINSTALL_SHA256_ARM64` in `.devcontainer/Containerfile` to the sha256 of `cargo-binstall-x86_64-unknown-linux-musl.tgz` and `cargo-binstall-aarch64-unknown-linux-musl.tgz` from this release."
+      ]
+    },
+    {
+      "description": "The crypto module: labelled",
+      "matchPackageNames": [
+        "aws-lc-rs",
+        "aws-lc-fips-sys"
+      ],
+      "labels": [
+        "fips-module"
+      ]
+    },
+    {
+      "description": "The gh release digest is not tracked",
+      "matchPackageNames": [
+        "cli/cli"
+      ],
+      "prBodyNotes": [
+        "Update `GH_SHA256_AMD64` and `GH_SHA256_ARM64` in `.devcontainer/Containerfile` to the sha256 of `gh_<version>_linux_amd64.tar.gz` and `gh_<version>_linux_arm64.tar.gz` from this release."
+      ]
+    },
+    {
+      "description": "The CRD schema catalog moves daily",
+      "matchPackageNames": [
+        "https://github.com/datreeio/CRDs-catalog"
+      ],
+      "schedule": [
+        "* * 1 * *"
+      ]
+    },
+    {
+      "description": "Stay on AL2023",
+      "matchPackageNames": [
+        "public.ecr.aws/amazonlinux/amazonlinux"
+      ],
+      "allowedVersions": "/^2023$/"
+    }
+  ]
+}
