@@ -68,7 +68,7 @@ RUN mkdir -p /rootfs/etc/rpm /rootfs/var/lib/rpmmanifest \
         /rootfs/usr/lib64/libmemusage.so /rootfs/usr/lib64/libpcprofile.so \
         /rootfs/usr/lib64/libBrokenLocale.so* /rootfs/etc/services /rootfs/etc/X11 /rootfs/etc/pm \
         /rootfs/etc/cloud /rootfs/etc/profile.d /rootfs/etc/dnf \
-    && ls /rootfs/usr/lib64/ld-linux-*.so.* >/dev/null \
+    && ls /rootfs/usr/lib*/ld-linux-*.so.* >/dev/null \
     && test -e /rootfs/usr/lib64/libc.so.6 && test -e /rootfs/usr/lib64/libm.so.6 \
     && test -e /rootfs/usr/lib64/libgcc_s.so.1
 
