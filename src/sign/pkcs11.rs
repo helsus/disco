@@ -316,15 +316,21 @@ mod tests {
         let conf = PathBuf::from(std::env::var_os("SOFTHSM2_CONF").unwrap());
         let tokens = conf.with_file_name("softhsm-tokens");
         std::fs::create_dir_all(&tokens).unwrap();
-        // Same content from every test process: a concurrent write leaves a whole file.
+        // Renamed into place: other test processes may be reading it in C_Initialize.
+        let tmp = conf.with_extension(format!(
+            "{}-{:?}.tmp",
+            std::process::id(),
+            std::thread::current().id()
+        ));
         std::fs::write(
-            &conf,
+            &tmp,
             format!(
                 "directories.tokendir = {}\nobjectstore.backend = file\n",
                 tokens.display()
             ),
         )
         .unwrap();
+        std::fs::rename(&tmp, &conf).unwrap();
         Some(module)
     }
 
