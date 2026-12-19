@@ -157,6 +157,24 @@ jobs:
           subject-name: ${{ needs.meta.outputs.image }}
           subject-digest: ${{ steps.index.outputs.digest }}
           push-to-registry: true
+      # BuildKit's SBOMs are unsigned; these sign each one for its platform image.
+      - id: sbom
+        run: just ci-image-sbom >> "$GITHUB_OUTPUT"
+        env:
+          IMAGE: ${{ needs.meta.outputs.image }}
+          DIGEST: ${{ steps.index.outputs.digest }}
+      - uses: actions/attest@v4.2.2
+        with:
+          subject-name: ${{ needs.meta.outputs.image }}
+          subject-digest: ${{ steps.sbom.outputs.amd64 }}
+          sbom-path: sbom/amd64.spdx.json
+          push-to-registry: true
+      - uses: actions/attest@v4.2.2
+        with:
+          subject-name: ${{ needs.meta.outputs.image }}
+          subject-digest: ${{ steps.sbom.outputs.arm64 }}
+          sbom-path: sbom/arm64.spdx.json
+          push-to-registry: true
   edge:
     name: Move edge
     needs: [meta, index]

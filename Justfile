@@ -145,6 +145,24 @@ ci-image-index: imagetools-format
     just image-verify "${tags[@]}" >&2
     echo "digest=$digest"
 
+# Writes each platform's SBOM from the index to sbom/ARCH.spdx.json and prints ARCH=digest.
+[private]
+[script]
+ci-image-sbom: imagetools-format
+    ref=${IMAGE:?}@${DIGEST:?}
+    children=$(docker buildx imagetools inspect --format \
+        '{{{{ range .Manifest.Manifests }}{{{{ with .Platform }}{{{{ .OS }}/{{{{ .Architecture }}{{{{ end }} {{{{ .Digest }}{{{{ println }}{{{{ end }}' \
+        "$ref")
+    mkdir -p sbom
+    for p in linux/amd64 linux/arm64; do
+        digest=$(awk -v p="$p" '$1 == p { print $2 }' <<<"$children")
+        [ -n "$digest" ] || { echo "$ref has no $p" >&2; exit 1; }
+        out=sbom/${p#*/}.spdx.json
+        docker buildx imagetools inspect --format "{{{{ json (index .SBOM \"$p\").SPDX }}" "$ref" >"$out"
+        grep -q '"spdxVersion"' "$out" || { echo "$ref: no SPDX SBOM for $p" >&2; exit 1; }
+        echo "${p#*/}=$digest"
+    done
+
 [private]
 [script]
 ci-image-edge: imagetools-format
