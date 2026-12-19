@@ -54,12 +54,14 @@ Do the same in any other proxy.
 ## Images
 
 Images are published to `ghcr.io/helsus/disco` for linux/amd64 and linux/arm64. Each is
-`scratch` with glibc, libgcc and one binary, about 10 MB, with no shell. Builds are
-reproducible and come with an SBOM and signed provenance. To verify an image, pass its index
-digest:
+`scratch` with glibc, libgcc and one binary, about 10 MB, with no shell, running as
+`nonroot` (65532). Every push is rebuilt on a fresh runner and must match byte for byte. The
+index carries signed provenance; each platform image carries a signed SPDX SBOM:
 
 ```sh
-gh attestation verify oci://ghcr.io/helsus/disco@sha256:DIGEST --owner helsus
+gh attestation verify oci://ghcr.io/helsus/disco@sha256:INDEX_DIGEST --owner helsus
+gh attestation verify oci://ghcr.io/helsus/disco@sha256:PLATFORM_DIGEST --owner helsus \
+  --predicate-type https://spdx.dev/Document/v2.3
 ```
 
 | Tag | Points to |
@@ -75,3 +77,5 @@ gh attestation verify oci://ghcr.io/helsus/disco@sha256:DIGEST --owner helsus
   tag. To prune, use a tool that keeps the children of tagged indexes, such as
   `dataaxiom/ghcr-cleanup-action`.
 - `just image-verify` checks that every tag still resolves; `registry.yml` runs it daily.
+- `just image-scan` fails on a fixable high or critical CVE in `edge` or the latest release;
+  `registry.yml` runs it daily. Rebuild, or release, to pick up the fix.
