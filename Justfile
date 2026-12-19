@@ -145,6 +145,25 @@ ci-image-index: imagetools-format
     just image-verify "${tags[@]}" >&2
     echo "digest=$digest"
 
+# Compares the OCI layout in rebuild/ with the image pushed for ARCH.
+[private]
+[script]
+ci-image-reproduce: imagetools-format
+    pushed=${IMAGE:?}@$(<"digests/${ARCH:?}")
+    want=$(docker buildx imagetools inspect --format \
+        '{{{{ range .Manifest.Manifests }}{{{{ with .Platform }}{{{{ .OS }}/{{{{ .Architecture }}{{{{ end }} {{{{ .Digest }}{{{{ println }}{{{{ end }}' \
+        "$pushed" | awk -v p="linux/$ARCH" '$1 == p { print $2 }')
+    got=$(jq -r '.manifests[0].digest' rebuild/index.json)
+    if [ "$got" = "$want" ]; then
+        echo "linux/$ARCH reproduced: $got"
+        exit 0
+    fi
+    echo "linux/$ARCH: rebuilt $got, pushed ${want:-nothing}" >&2
+    parts='.config.digest, .layers[].digest, .annotations'
+    diff <(docker buildx imagetools inspect --raw "$IMAGE@$want" | jq "$parts") \
+        <(jq "$parts" "rebuild/blobs/sha256/${got#sha256:}") >&2 || true
+    exit 1
+
 # Writes each platform's SBOM from the index to sbom/ARCH.spdx.json and prints ARCH=digest.
 [private]
 [script]
