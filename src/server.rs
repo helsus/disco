@@ -65,12 +65,14 @@ struct AppState {
     catalog: Arc<Catalog>,
     ui: Arc<Ui>,
     signing: Option<Arc<Signing>>,
+    per_address: bool,
 }
 
 fn state(config: Config) -> AppState {
     AppState {
         catalog: Arc::new(config.catalog),
         ui: Arc::new(config.ui),
+        per_address: config.sign.as_ref().is_some_and(|s| s.per_address),
         signing: config.sign.map(|s| {
             let signing = Arc::new(Signing::new(s.files, s.signer, s.stamp, s.limits));
             if let Some(late) = s.late {

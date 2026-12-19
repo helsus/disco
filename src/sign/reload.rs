@@ -1,6 +1,7 @@
 //! The live signer and its reload. The state lock is never held across an `.await` or a
 //! file read.
 
+use std::collections::VecDeque;
 use std::fmt;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -16,6 +17,8 @@ use super::{Files, Late, SignError, Signer, lock, now};
 /// Blocking signing threads; one stuck in a hung device keeps its permit until a restart.
 pub(super) const PERMITS: usize = 4;
 const WAIT: Duration = Duration::from_secs(2);
+/// Profiles signed for one address each, oldest dropped first.
+const OWN_CACHE: usize = 1024;
 const RELOAD_EVERY: Duration = Duration::from_secs(60);
 /// So a flood cannot spend the budget on a failed device.
 const FAILED_PAUSE: Duration = RELOAD_EVERY;
@@ -122,6 +125,8 @@ pub(super) struct State {
     /// Signed profiles by provider: a request never costs its own signature, so none can
     /// spend the budget.
     shared: Vec<(Box<str>, Arc<[u8]>)>,
+    /// Signed profiles by address, each of which cost a signature.
+    own: VecDeque<(Box<str>, Arc<[u8]>)>,
     down_at: Option<Instant>,
     /// Kept across loads: a new pair does not refill it.
     pub(super) budget: Budget,
@@ -145,6 +150,7 @@ impl State {
             generation: 0,
             renewal: false,
             shared: Vec::new(),
+            own: VecDeque::new(),
             down_at: None,
             budget: Budget::new(limits),
             busy_logged: None,
@@ -476,7 +482,7 @@ impl Signing {
             return Ok(body);
         }
         self.state().paused()?;
-        let started = tokio::time::timeout_at(deadline, self.start(content)).await;
+        let started = tokio::time::timeout_at(deadline, self.start(content, Spend::Request)).await;
         let (task, generation) = started.map_err(|_| Refused::Busy)??;
         // Detached once the signature is spent: a request dropped or out of time must not
         // waste it, and the gate stays held until it is kept.
@@ -484,8 +490,43 @@ impl Signing {
         let key: Box<str> = key.into();
         let signing = tokio::spawn(async move {
             let _gate = gate;
-            this.keep_signed(&key, task, generation).await
+            this.keep_signed(&key, task, generation, Spend::Request)
+                .await
         });
+        match tokio::time::timeout_at(deadline, signing).await {
+            Ok(joined) => joined?,
+            Err(_) => Err(Refused::Busy),
+        }
+    }
+
+    /// The profile signed for one address as `key`, while the pair is valid.
+    pub(crate) fn own(&self, key: &str) -> Option<Arc<[u8]>> {
+        let state = self.state();
+        state.signer.as_ref()?.valid_at(now()).ok()?;
+        (state.own.iter())
+            .find(|(k, _)| &**k == key)
+            .map(|(_, body)| Arc::clone(body))
+    }
+
+    /// Signs `content` as the profile for one address, while the budget has more than its
+    /// reserve. Not gated: concurrent downloads of one address may each spend.
+    pub(crate) async fn sign_own(
+        self: &Arc<Self>,
+        key: &str,
+        content: Vec<u8>,
+    ) -> Result<Arc<[u8]>, Refused> {
+        let deadline = Instant::now() + REQUEST_WAIT;
+        let checked = {
+            let mut state = self.state();
+            (state.ready(now()).map(drop)).and_then(|()| state.paused().map_err(|r| (r, None)))
+        };
+        checked.map_err(refuse)?;
+        let started = tokio::time::timeout_at(deadline, self.start(content, Spend::Own)).await;
+        let (task, generation) = started.map_err(|_| Refused::Busy)??;
+        let this = Arc::clone(self);
+        let key: Box<str> = key.into();
+        let signing =
+            tokio::spawn(async move { this.keep_signed(&key, task, generation, Spend::Own).await });
         match tokio::time::timeout_at(deadline, signing).await {
             Ok(joined) => joined?,
             Err(_) => Err(Refused::Busy),
@@ -499,6 +540,7 @@ impl Signing {
         key: &str,
         task: Signature,
         generation: u64,
+        spend: Spend,
     ) -> Result<Arc<[u8]>, Refused> {
         let signed = match tokio::time::timeout(DEVICE_WAIT, task).await {
             Ok(joined) => self.finish(joined, generation),
@@ -507,7 +549,11 @@ impl Signing {
         match signed {
             Ok(body) => {
                 let body: Arc<[u8]> = body.into();
-                self.keep(key, generation, &body);
+                if spend == Spend::Own {
+                    self.keep_own(key, generation, &body);
+                } else {
+                    self.keep(key, generation, &body);
+                }
                 if self.state().resumed(generation) {
                     tracing::info!("signing resumed");
                 }
@@ -532,10 +578,21 @@ impl Signing {
         }
     }
 
+    fn keep_own(&self, key: &str, generation: u64, body: &Arc<[u8]>) {
+        let mut state = self.state();
+        if generation == state.generation {
+            state.own.retain(|(k, _)| &**k != key);
+            if state.own.len() >= OWN_CACHE {
+                state.own.pop_front();
+            }
+            state.own.push_back((key.into(), Arc::clone(body)));
+        }
+    }
+
     /// Signs off the runtime threads; waits up to `WAIT` for a permit, then refuses.
     #[cfg(test)]
     pub(super) async fn sign(&self, content: Vec<u8>) -> Result<Vec<u8>, Refused> {
-        let (task, generation) = self.start(content).await?;
+        let (task, generation) = self.start(content, Spend::Request).await?;
         let joined = tokio::time::timeout(DEVICE_WAIT, task)
             .await
             .map_err(|_| Refused::TimedOut)?;
@@ -544,7 +601,7 @@ impl Signing {
 
     /// Takes a permit and a signature from the budget, then signs on a blocking thread;
     /// with the generation of the pair that signs.
-    async fn start(&self, content: Vec<u8>) -> Result<(Signature, u64), Refused> {
+    async fn start(&self, content: Vec<u8>, spend: Spend) -> Result<(Signature, u64), Refused> {
         // Permit first: the signer is cloned only to move it to a blocking thread, so a
         // reload never leaves its last reference, and a device close, on a runtime thread.
         let Ok(Ok(permit)) =
@@ -560,7 +617,7 @@ impl Signing {
                 // Under the lock that readied it, so a refused clone drops while the state
                 // still holds the signer: not `spend`, which takes the lock again.
                 let taken = (state.budget)
-                    .take(Instant::now(), Spend::Request)
+                    .take(Instant::now(), spend)
                     .map(|took| (signer, took));
                 (state.generation, state.budget.limits(), taken)
             })

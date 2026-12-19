@@ -53,6 +53,8 @@ pub(crate) struct SignConfig {
     /// The files before `signer` was read: a change since then reloads.
     pub(crate) stamp: Stamp,
     pub(crate) limits: Limits,
+    /// Signs a profile per address while the budget has more than its reserve.
+    pub(crate) per_address: bool,
     /// The startup load, when it outran its deadline; `signer` is then an `Err`.
     pub(crate) late: Option<Late>,
 }

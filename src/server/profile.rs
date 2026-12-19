@@ -1,5 +1,7 @@
 //! Apple configuration profile download, signed when `[sign]` is set.
 
+use std::sync::Arc;
+
 use axum::body::Bytes;
 use axum::extract::rejection::FormRejection;
 use axum::extract::{Form, RawQuery, State};
@@ -14,7 +16,8 @@ use super::reply::{body_error, internal_error};
 use super::setup::{Profile, setup};
 use crate::address::{Address, Domain};
 use crate::format::mobileconfig;
-use crate::sign::Refused;
+use crate::provider::Provider;
+use crate::sign::{Refused, Signing};
 
 pub(super) const PROFILE_TYPE: &str = "application/x-apple-aspen-config";
 
@@ -51,6 +54,12 @@ pub(super) async fn profile(
     // Signed: one profile per provider, without the address, so a request reuses a
     // signature rather than spending one. Unsigned costs nothing, so it is prefilled.
     if let Some(signing) = &state.signing {
+        // With per_address, prefilled too while the budget has more than its reserve.
+        if state.per_address
+            && let Some(signed) = own(signing, provider, &address).await
+        {
+            return download(address.domain(), Bytes::from_owner(signed));
+        }
         let signed = match signing.shared(&provider.id) {
             Some(signed) => Ok(signed),
             None => match mobileconfig::render(provider, None) {
@@ -74,6 +83,16 @@ pub(super) async fn profile(
         Ok(body) => download(address.domain(), Bytes::from(body)),
         Err(e) => internal_error("rendering profile", e),
     }
+}
+
+/// The profile signed for `address`, or `None` to fall back to the shared one.
+async fn own(signing: &Arc<Signing>, provider: &Provider, address: &Address) -> Option<Arc<[u8]>> {
+    let key = address.to_string();
+    if let Some(signed) = signing.own(&key) {
+        return Some(signed);
+    }
+    let body = mobileconfig::render(provider, Some(address)).ok()?;
+    signing.sign_own(&key, body).await.ok()
 }
 
 fn download(domain: &Domain, body: Bytes) -> Response {

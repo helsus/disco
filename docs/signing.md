@@ -6,7 +6,8 @@ hardware key.
 
 disco signs one profile per provider, without the email address, and serves that copy to
 everyone; iOS asks for the address on install. A second account of the same provider replaces
-the first. Unsigned profiles stay prefilled for the address.
+the first. Unsigned profiles stay prefilled for the address. To prefill signed profiles too,
+see [Sign per address](#sign-per-address).
 
 ## Before you begin
 
@@ -137,6 +138,19 @@ at the limit.
 
 Each start of `serve`, `check` or `show --format mobileconfig` makes one uncounted test
 signature, and `show` signs its profile uncounted too.
+
+## Sign per address
+
+With `per_address = true` in `[sign]`, each download is signed for its address, so iOS asks
+only for the password. Each new address spends a signature; disco keeps up to 1024 signed
+profiles until the pair reloads, so a repeat download costs nothing.
+
+The last tenth of each limit is a reserve for the shared profiles. Once a window is down to
+it, downloads get the shared profile without the address instead of 503. Without limits, every
+new address signs.
+
+Anyone can post addresses, so keep the proxy's per-client limit on profile downloads
+([deploy](deploy.md)).
 
 ## Troubleshooting
 

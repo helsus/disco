@@ -39,6 +39,7 @@ pub(super) struct RawSign {
     pub(super) password_file: Option<Spanned<String>>,
     pub(super) max_per_hour: Option<Spanned<u32>>,
     pub(super) max_per_day: Option<Spanned<u32>>,
+    pub(super) per_address: Option<bool>,
 }
 
 #[derive(Deserialize)]

@@ -516,6 +516,42 @@ async fn profiles_are_signed_once_per_provider_and_past_the_limit_get_503() {
 }
 
 #[tokio::test]
+async fn per_address_profiles_are_signed_until_the_reserve_then_shared() {
+    if crate::sign::running_as_root() {
+        eprintln!("skipping: disco refuses to read a signing key as root");
+        return;
+    }
+    let p = crate::sign::tests::pair("server-own", crate::sign::tests::Kind::P256Pkcs8);
+    let text = format!(
+        "[sign]\ncert = '{}'\nkey = '{}'\nmax_per_hour = 3\nper_address = true\n{CONFIG}",
+        p.cert.display(),
+        p.key.display()
+    );
+    let (c, _) = config::parse("t.toml", text).unwrap();
+    let app = app(state(c));
+    let get = async |user: &str| {
+        let req = profile_post(&format!("emailaddress={user}%40example.com"));
+        let res = app.clone().oneshot(req).await.unwrap();
+        assert_eq!(res.status(), StatusCode::OK, "{user}");
+        let body = to_bytes(res.into_body(), usize::MAX).await.unwrap();
+        assert_eq!(body.first(), Some(&0x30), "{user}");
+        body
+    };
+    let has =
+        |body: &[u8], needle: &str| body.windows(needle.len()).any(|w| w == needle.as_bytes());
+    let jane = get("jane").await;
+    assert!(has(&jane, "<string>jane@example.com</string>"));
+    // Cached: no second signature, so john still gets one of his own.
+    assert_eq!(get("jane").await, jane);
+    assert!(has(&get("john").await, "<string>john@example.com</string>"));
+    // The last of three is the reserve: the shared profile, without the address.
+    let shared = get("anna").await;
+    assert!(has(&shared, "<string>Example Mail</string>"));
+    assert!(!has(&shared, "anna"));
+    assert_eq!(get("bob").await, shared);
+}
+
+#[tokio::test]
 async fn profile_rejects_unknown_domains_bad_forms_and_get() {
     for (form, want) in [
         ("emailaddress=a%40unknown.org", StatusCode::NOT_FOUND),

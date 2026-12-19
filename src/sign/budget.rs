@@ -60,6 +60,8 @@ pub(super) struct Mark {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Spend {
     Request,
+    /// A profile for one address: only while more than the reserve is left.
+    Own,
     /// A changed `[sign]` file's test signature, until it loads.
     Renewal,
 }
@@ -102,6 +104,9 @@ impl Budget {
     /// in place would bill each one.
     pub(super) fn take(&mut self, now: Instant, spend: Spend) -> Result<Took, Full> {
         self.expire(now);
+        if spend == Spend::Own && self.reserved() {
+            return Err((Duration::ZERO, None));
+        }
         let mut past = None;
         if let Some((wait, window)) = self.check(now) {
             let allowance = self.forced.map_or(Duration::ZERO, |t| {
@@ -114,7 +119,7 @@ impl Budget {
                     past = Some(window);
                 }
                 Spend::Renewal => return Err((wait.min(allowance), None)),
-                Spend::Request => {
+                Spend::Request | Spend::Own => {
                     let news = self.news(window, Level::Reached, now).then_some(window);
                     return Err((wait, news));
                 }
@@ -187,6 +192,15 @@ impl Budget {
             used,
             level,
         })
+    }
+
+    /// Whether a window is down to its reserve, a tenth of its limit, kept for the shared
+    /// profiles.
+    fn reserved(&self) -> bool {
+        let low = |max: Option<NonZeroU32>, used: u32| {
+            max.is_some_and(|m| used.saturating_add(m.get().div_ceil(10)) >= m.get())
+        };
+        low(self.limits.per_hour, self.hour_used()) || low(self.limits.per_day, self.day_used())
     }
 
     fn hour_used(&self) -> u32 {
@@ -329,6 +343,25 @@ mod tests {
             per_hour: NonZeroU32::new(per_hour),
             per_day: NonZeroU32::new(per_day),
         }
+    }
+
+    #[test]
+    fn own_profiles_leave_a_tenth_of_each_limit() {
+        let start = Instant::now();
+        for (limits, own) in [(limits(20, 0), 18), (limits(0, 10), 9), (limits(1, 0), 0)] {
+            let mut budget = Budget::new(limits);
+            for _ in 0..own {
+                assert!(budget.take(start, Spend::Own).is_ok(), "{limits:?}");
+            }
+            assert_eq!(
+                budget.take(start, Spend::Own),
+                Err((Duration::ZERO, None)),
+                "{limits:?}"
+            );
+            assert!(budget.take(start, Spend::Request).is_ok(), "{limits:?}");
+        }
+        let mut budget = Budget::new(Limits::default());
+        assert!((0..100).all(|_| budget.take(start, Spend::Own).is_ok()));
     }
 
     #[test]
