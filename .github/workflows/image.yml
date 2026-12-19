@@ -25,6 +25,7 @@ jobs:
       epoch: ${{ steps.env.outputs.epoch }}
       tags: ${{ steps.meta.outputs.tags }}
       labels: ${{ steps.meta.outputs.labels }}
+      annotations: ${{ steps.meta.outputs.annotations }}
       version: ${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -48,9 +49,11 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
           # Commit time, not build time; licenses, or GitHub's detection overrides the label.
-          labels: |
+          labels: &oci |
             org.opencontainers.image.created={{commit_date 'YYYY-MM-DDTHH:mm:ss[Z]'}}
             org.opencontainers.image.licenses=MIT OR Apache-2.0
+          # Manifest level; `ci-image-index` puts them on the index, where GHCR reads them.
+          annotations: *oci
   build:
     name: Build ${{ matrix.arch }}
     needs: [check, meta]
@@ -90,6 +93,7 @@ jobs:
           file: Containerfile
           platforms: linux/${{ matrix.arch }}
           labels: ${{ needs.meta.outputs.labels }}
+          annotations: ${{ needs.meta.outputs.annotations }}
           build-args: |
             SOURCE_DATE_EPOCH=${{ needs.meta.outputs.epoch }}
             REVISION=${{ github.sha }}
@@ -147,6 +151,7 @@ jobs:
         env:
           IMAGE: ${{ needs.meta.outputs.image }}
           TAGS: ${{ needs.meta.outputs.tags }}
+          ANNOTATIONS: ${{ needs.meta.outputs.annotations }}
       - uses: actions/attest-build-provenance@v4.2.2
         with:
           subject-name: ${{ needs.meta.outputs.image }}

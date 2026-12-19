@@ -131,6 +131,7 @@ ci-image-digest:
 [script]
 ci-image-index: imagetools-format
     mapfile -t tags <<<"$TAGS"
+    mapfile -t notes <<<"${ANNOTATIONS:?}"
     amd64=$(<digests/amd64) arm64=$(<digests/arm64)
     if [ "${GITHUB_REF_TYPE:-}" = tag ]; then
         own=$IMAGE:${GITHUB_REF_NAME#v}
@@ -138,7 +139,8 @@ ci-image-index: imagetools-format
         own=$IMAGE:sha-$(git rev-parse HEAD)
     fi
     [[ " ${tags[*]} " == *" $own "* ]] || { echo "$own is not in TAGS" >&2; exit 1; }
-    docker buildx imagetools create "${tags[@]/#/--tag=}" "$IMAGE@$amd64" "$IMAGE@$arm64" >&2
+    docker buildx imagetools create "${tags[@]/#/--tag=}" "${notes[@]/#manifest:/--annotation=index:}" \
+        "$IMAGE@$amd64" "$IMAGE@$arm64" >&2
     digest=$(docker buildx imagetools inspect --format '{{{{ .Manifest.Digest }}' "$own")
     just image-verify "${tags[@]}" >&2
     echo "digest=$digest"
