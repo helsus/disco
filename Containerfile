@@ -68,6 +68,15 @@ RUN mkdir -p /rootfs/etc/rpm /rootfs/var/lib/rpmmanifest \
         /rootfs/usr/lib64/libmemusage.so /rootfs/usr/lib64/libpcprofile.so \
         /rootfs/usr/lib64/libBrokenLocale.so* /rootfs/etc/services /rootfs/etc/X11 /rootfs/etc/pm \
         /rootfs/etc/cloud /rootfs/etc/profile.d /rootfs/etc/dnf \
+    && rm -rf /rootfs/etc/bashrc /rootfs/etc/csh.cshrc /rootfs/etc/csh.login /rootfs/etc/profile \
+        /rootfs/etc/inputrc /rootfs/etc/shells /rootfs/etc/environment /rootfs/etc/shadow \
+        /rootfs/etc/gshadow /rootfs/etc/subuid /rootfs/etc/subgid /rootfs/etc/aliases \
+        /rootfs/etc/exports /rootfs/etc/printcap /rootfs/etc/filesystems /rootfs/etc/ethertypes \
+        /rootfs/etc/motd /rootfs/run/motd /rootfs/usr/lib/motd /rootfs/etc/issue /rootfs/etc/issue.net \
+        /rootfs/usr/lib/issue /rootfs/usr/lib/issue.net /rootfs/etc/pki /rootfs/etc/rpm \
+        /rootfs/usr/lib/rpm /rootfs/usr/lib/tmpfiles.d \
+    && echo 'nonroot:x:65532:65532:nonroot:/nonexistent:/sbin/nologin' >> /rootfs/etc/passwd \
+    && echo 'nonroot:x:65532:' >> /rootfs/etc/group \
     && ls /rootfs/usr/lib*/ld-linux-*.so.* >/dev/null \
     && test -e /rootfs/usr/lib64/libc.so.6 && test -e /rootfs/usr/lib64/libm.so.6 \
     && test -e /rootfs/usr/lib64/libgcc_s.so.1
