@@ -6,6 +6,7 @@ set script-interpreter := ["bash", "-euo", "pipefail"]
 image := env("DISCO_IMAGE", "localhost/disco:dev")
 dev_image := "localhost/disco-devcontainer"
 engine := env("CONTAINER_ENGINE", if `command -v podman || true` != "" { "podman" } else { "docker" })
+grype_image := "ghcr.io/anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77"
 host_platform := if arch() == "aarch64" { "linux/arm64" } else { "linux/amd64" }
 
 [private]
@@ -233,6 +234,32 @@ image-verify *tags: imagetools-format
             docker buildx imagetools inspect --raw "${ref%:*}@$digest" >/dev/null 2>&1 ||
                 { echo "$ref: child $digest is gone" >&2; failed=1; }
         done <<<"$children"
+    done
+    exit "$failed"
+
+# Fails on high or critical vulnerabilities with a fix; default: edge and the latest release.
+[positional-arguments]
+[script]
+image-scan *tags:
+    gh_repo=${GITHUB_REPOSITORY:-helsus/disco}
+    repo=${IMAGE:-ghcr.io/$gh_repo}
+    repo=${repo,,}
+    tags=("$@")
+    if [ ${#tags[@]} -eq 0 ]; then
+        tags=(edge)
+        latest=$(gh release list --repo "$gh_repo" --exclude-drafts --exclude-pre-releases \
+            --limit 1 --json tagName --jq '.[].tagName')
+        if [ -n "$latest" ]; then tags+=("${latest#v}"); fi
+    fi
+    failed=0
+    for t in "${tags[@]}"; do
+        if [[ $t == */* ]]; then ref=$t; else ref=$repo:$t; fi
+        for p in linux/amd64 linux/arm64; do
+            echo "== $ref $p" >&2
+            {{ engine }} run --rm -v disco-grype:/cache -e GRYPE_DB_CACHE_DIR=/cache \
+                -e GRYPE_CHECK_FOR_APP_UPDATE=false {{ grype_image }} "registry:$ref" \
+                --platform "$p" --only-fixed --fail-on high || failed=1
+        done
     done
     exit "$failed"
 
