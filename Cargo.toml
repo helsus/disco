@@ -42,13 +42,13 @@ tracing-subscriber = { version = "0.3.24", default-features = false, features = 
 [dev-dependencies]
 # Tests only: throwaway chains, and an implementation independent of AWS-LC to verify with.
 cms = { version = "=0.3.0-rc.2", default-features = false }
-p256 = { version = "0.14.0", default-features = false, features = ["alloc", "ecdsa", "getrandom", "pem"] }
-p384 = { version = "0.14.0", default-features = false, features = ["alloc", "ecdsa", "getrandom", "pem"] }
-rsa = { version = "0.10.0", default-features = false, features = ["encoding", "getrandom", "pkcs1v15", "std"] }
-sha2 = { version = "0.11.3", default-features = false }
-x509-cert = { version = "0.3.2", default-features = false, features = ["builder", "pem", "std"] }
-proptest = { version = "1.12.0", default-features = false, features = ["std"] }
-tokio = { version = "1.54.2", features = ["io-util", "macros", "test-util"] }
+p256 = { version = "=0.14.0", default-features = false, features = ["alloc", "ecdsa", "getrandom", "pem"] }
+p384 = { version = "=0.14.0", default-features = false, features = ["alloc", "ecdsa", "getrandom", "pem"] }
+rsa = { version = "=0.10.0", default-features = false, features = ["encoding", "getrandom", "pkcs1v15", "std"] }
+sha2 = { version = "=0.11.3", default-features = false }
+x509-cert = { version = "=0.3.2", default-features = false, features = ["builder", "pem", "std"] }
+proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
+tokio = { version = "=1.54.2", features = ["io-util", "macros", "test-util"] }
 
 [build-dependencies]
 # build.rs only, never linked into the binary: reads locales/*.po.
