@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # renovate: datasource=github-releases depName=cargo-bins/cargo-binstall extractVersion=^v(?<version>.+)$
-ARG BINSTALL_VERSION=1.30.0
+ARG BINSTALL_VERSION=1.31.0
 # Renovate bumps only the version: update both sha256 with it.
 ARG BINSTALL_SHA256_AMD64=228d7123924318c2c1d86dbdac773660d8234e2c3de72f3f364de470b1f79467
 ARG BINSTALL_SHA256_ARM64=a6ecf6ba095275c13bf859566a541e820c699346250c57ea8d17b222050aaef7
