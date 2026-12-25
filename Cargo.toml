@@ -29,7 +29,7 @@ hyper = { version = "1.13.1", default-features = false, features = ["http1", "se
 hyper-util = { version = "0.1.22", default-features = false, features = ["http1", "server-graceful", "tokio"] }
 lexopt = "0.3.2"
 qrcodegen = "1.8.0"
-quick-xml = { version = "0.42.0", default-features = false }
+quick-xml = { version = "0.43.0", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", default-features = false, features = ["alloc"] }
 thiserror = "2.0.21"
