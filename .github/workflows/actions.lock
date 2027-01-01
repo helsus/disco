@@ -7,7 +7,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'docker/setup-buildx-action@v4.4.1'
         - 'swatinem/rust-cache@v2.9.3'
-        - 'taiki-e/install-action@v2.91.3'
+        - 'taiki-e/install-action@v2.91.8'
     '.github/workflows/image.yml':
         - 'actions/attest-build-provenance@v4.2.2'
         - 'actions/attest@v4.2.2'
@@ -18,10 +18,10 @@ workflows:
         - 'docker/login-action@v4.8.0'
         - 'docker/metadata-action@v6.2.0'
         - 'docker/setup-buildx-action@v4.4.1'
-        - 'taiki-e/install-action@v2.91.3'
+        - 'taiki-e/install-action@v2.91.8'
     '.github/workflows/registry.yml':
         - 'actions/checkout@v7.0.1'
-        - 'taiki-e/install-action@v2.91.3'
+        - 'taiki-e/install-action@v2.91.8'
 dependencies:
     'actions/attest-build-provenance@v4.2.2':
         ref: 'v4.2.2'
@@ -80,8 +80,8 @@ dependencies:
         commit: 'sha1-d1527c8f67ef9af357290475d4af4b0fab8f12e0'
         owner_id: 580492
         repo_id: 298565987
-    'taiki-e/install-action@v2.91.3':
-        ref: 'v2.91.3'
-        commit: 'sha1-501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c'
+    'taiki-e/install-action@v2.91.8':
+        ref: 'v2.91.8'
+        commit: 'sha1-f3a5dec8ce3745cc672898b7480dc5425573cb87'
         owner_id: 43724913
         repo_id: 442947557
